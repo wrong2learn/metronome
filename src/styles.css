@@ -1,0 +1,93 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap');
+@import "tailwindcss";
+
+:root {
+	color-scheme: light;
+	--bg: #eef5f7;
+	--bg-2: #e5eff3;
+	--panel: #ffffff;
+	--panel-2: #f6fbfd;
+	--ink: #122027;
+	--ink-soft: #4b6270;
+	--border: #bad0db;
+	--accent: #007a78;
+	--accent-strong: #00605f;
+	--danger: #bd3558;
+	--ring: color-mix(in srgb, var(--accent) 44%, transparent);
+	--shadow-soft: 0 14px 34px color-mix(in srgb, #0e3446 16%, transparent);
+	--shadow-hard: 0 24px 56px color-mix(in srgb, #0e3446 24%, transparent);
+}
+
+html[data-theme='dark'] {
+	color-scheme: dark;
+	--bg: #06131a;
+	--bg-2: #0c1d25;
+	--panel: #10232d;
+	--panel-2: #16303d;
+	--ink: #e7f8ff;
+	--ink-soft: #9fb9c6;
+	--border: #2f4a57;
+	--accent: #1bb7a7;
+	--accent-strong: #8af0d8;
+	--danger: #ff8aa8;
+	--ring: color-mix(in srgb, var(--accent) 52%, transparent);
+	--shadow-soft: 0 16px 36px color-mix(in srgb, #01070a 48%, transparent);
+	--shadow-hard: 0 26px 60px color-mix(in srgb, #01070a 70%, transparent);
+}
+
+html,
+body {
+	min-height: 100%;
+}
+
+body {
+	margin: 0;
+	background:
+		radial-gradient(circle at 16% -8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 45%),
+		radial-gradient(circle at 110% 18%, color-mix(in srgb, var(--danger) 9%, transparent), transparent 36%),
+		linear-gradient(165deg, var(--bg), var(--bg-2));
+	color: var(--ink);
+	font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+	line-height: 1.45;
+	text-rendering: optimizeLegibility;
+}
+
+html.theme-transitioning,
+html.theme-transitioning body,
+html.theme-transitioning body * {
+	transition:
+		color 320ms ease,
+		background-color 320ms ease,
+		background 420ms ease,
+		border-color 320ms ease,
+		box-shadow 360ms ease,
+		outline-color 280ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html.theme-transitioning,
+	html.theme-transitioning body,
+	html.theme-transitioning body * {
+		transition: none;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+}
+
+::selection {
+	background: color-mix(in srgb, var(--accent) 28%, transparent);
+	color: var(--ink);
+}

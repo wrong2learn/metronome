@@ -1,0 +1,39 @@
+<section class="controls" aria-label="Metronome controls">
+  <label class="bpm-label" for="bpm-input">BPM</label>
+  <input
+    id="bpm-input"
+    class="number-input bpm-input"
+    type="number"
+    [value]="bpm()"
+    [min]="minBpm()"
+    [max]="maxBpm()"
+    (input)="bpmInput.emit(bpmInputRef.value)"
+    #bpmInputRef
+  />
+
+  <label class="bpm-label" for="sound-profile-select">Sound</label>
+  <select
+    id="sound-profile-select"
+    class="select-input"
+    (change)="soundProfileChange.emit(soundProfileSelect.value)"
+    #soundProfileSelect
+  >
+    @for (profile of soundProfiles(); track profile) {
+      <option [value]="profile" [selected]="profile === currentSoundProfile()">
+        {{ soundProfileLabel()(profile) }}
+      </option>
+    }
+  </select>
+
+  <button type="button" class="play-btn" (click)="togglePlayback.emit()">
+    {{ isPlaying() ? 'Stop' : 'Play' }}
+  </button>
+
+  <button type="button" class="loop-btn" [class.loop-btn-on]="loopEnabled()" (click)="toggleLoop.emit()">
+    Loop {{ loopEnabled() ? 'On' : 'Off' }}
+  </button>
+
+  <p class="elapsed-text" aria-live="polite">Timer {{ elapsedLabel() }}</p>
+
+  <p class="state-text" aria-live="polite">{{ stateLabel() }} · Space = Play/Stop</p>
+</section>

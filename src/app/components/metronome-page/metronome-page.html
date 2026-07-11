@@ -1,0 +1,59 @@
+<main class="timeline-shell" [class.timeline-shell-dark]="theme() === 'dark'">
+  <section class="timeline-panel" aria-label="Timeline sequence editor">
+    <app-metronome-header
+      [title]="title"
+      [theme]="theme()"
+      [isMenuOpen]="isMenuOpen()"
+      (toggleMenu)="toggleMenu()"
+      (toggleTheme)="toggleTheme()"
+    />
+
+    <app-saved-sequences-menu
+      [isOpen]="isMenuOpen()"
+      [activeSequenceName]="activeSequenceName()"
+      [menuNotice]="menuNotice()"
+      [saveSequenceName]="saveSequenceName()"
+      [editingSequenceOriginalName]="editingSequenceOriginalName()"
+      [savedSequences]="savedSequences()"
+      (closeMenu)="closeMenu()"
+      (saveSequenceNameInput)="updateSaveSequenceName($event)"
+      (saveCurrentSequence)="saveCurrentSequence()"
+      (exportSavedSequences)="exportSavedSequences()"
+      (importSavedSequences)="importSavedSequences($event.files, $event.input)"
+      (loadSavedSequence)="loadSavedSequence($event)"
+      (editSavedSequence)="editSavedSequence($event)"
+      (deleteSavedSequence)="deleteSavedSequence($event)"
+    />
+
+    <app-metronome-controls
+      [bpm]="bpm()"
+      [minBpm]="minBpm"
+      [maxBpm]="maxBpm"
+      [soundProfiles]="soundProfiles"
+      [currentSoundProfile]="soundProfile()"
+      [isPlaying]="isPlaying()"
+      [loopEnabled]="loopEnabled()"
+      [elapsedLabel]="elapsedLabel()"
+      [stateLabel]="stateLabel()"
+      [soundProfileLabel]="soundProfileLabel.bind(this)"
+      (bpmInput)="setBpm($event)"
+      (soundProfileChange)="setSoundProfile($event)"
+      (togglePlayback)="togglePlayback()"
+      (toggleLoop)="toggleLoop()"
+    />
+
+    <app-timeline-editor
+      [timeline]="timeline()"
+      [validDenominators]="validDenominators"
+      [isPreCountActive]="isPreCountActive()"
+      [activeBarIndex]="activeBarIndex()"
+      [isPlaying]="isPlaying()"
+      (updateSlotRepeatCount)="updateSlotRepeatCount($event.slotId, $event.value)"
+      (updateSlotNumerator)="updateSlotNumerator($event.slotId, $event.value)"
+      (updateSlotDenominator)="updateSlotDenominator($event.slotId, $event.value)"
+      (moveSlot)="moveSlot($event.slotId, $event.direction)"
+      (removeSlot)="removeSlot($event)"
+      (addSlot)="addSlot()"
+    />
+  </section>
+</main>

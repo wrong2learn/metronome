@@ -1,0 +1,198 @@
+{
+  "title": "Metronome Lab",
+  "coverImage": "https://res.cloudinary.com/cloudjpgs/image/upload/v1783778768/wrong2learn/projects/01%20-%20metronome/logo_mm8016.png",
+  "gitUrl": "https://github.com/wrong2learn/angular21news",
+  "content": [
+    {
+      "type": "paragraph",
+      "title": "Metronome Lab: an advanced metronome built with Angular 21",
+      "text": "Metronome Lab is a web app designed for musicians, students, and teachers who want to practice with simple or complex rhythmic patterns. It is more than a basic metronome click: it includes a multi-bar timeline, loop mode, pre-count, sequence saving, and JSON import/export.",
+      "src": "",
+      "alt": "",
+      "language": "",
+      "code": "",
+      "formula": [],
+      "itemsList": [],
+      "url": "",
+      "isFormulaInLine": false
+    },
+    {
+      "type": "paragraph",
+      "title": "What you can do in the app",
+      "text": "The app is designed to support real-world timing practice needs.",
+      "src": "",
+      "alt": "",
+      "language": "",
+      "code": "",
+      "formula": [],
+      "itemsList": [
+        {
+          "name": "Set BPM from 30 to 320"
+        },
+        {
+          "name": "Choose different click sound profiles"
+        },
+        {
+          "name": "Enable or disable loop mode"
+        },
+        {
+          "name": "Build a timeline with variable time-signature slots"
+        },
+        {
+          "name": "Set repeat count for each slot"
+        },
+        {
+          "name": "Save, load, edit, and delete sequences"
+        },
+        {
+          "name": "Import and export sequences in JSON format"
+        }
+      ],
+      "url": "",
+      "isFormulaInLine": false
+    },
+    {
+      "type": "paragraph",
+      "title": "Angular architecture",
+      "text": "The project uses a standalone component structure with clear responsibilities: header, controls, timeline editor, saved-sequences menu, and footer. The main orchestration logic lives in MetronomePageComponent, while child components focus on UI and event emission.",
+      "src": "",
+      "alt": "",
+      "language": "",
+      "code": "",
+      "formula": [],
+      "itemsList": [],
+      "url": "",
+      "isFormulaInLine": false
+    },
+    {
+      "type": "code",
+      "title": "Reactive state with Signals",
+      "text": "",
+      "src": "",
+      "alt": "",
+      "language": "typescript",
+      "code": "protected readonly bpm = signal(120);\nprotected readonly loopEnabled = signal(true);\nprotected readonly soundProfile = signal<SoundProfile>('classic');\nprotected readonly timeline = signal<TimelineSlot[]>([\n  { id: 1, numerator: 4, denominator: 4, repeatCount: 1 },\n]);\n",
+      "formula": [],
+      "itemsList": [],
+      "url": "",
+      "isFormulaInLine": false
+    },
+    {
+      "type": "paragraph",
+      "title": "Audio engine: AudioWorklet + fallback",
+      "text": "To guarantee stable timing, the click is scheduled through AudioWorklet. If the worklet is not available, the app automatically switches to a fallback engine that keeps the metronome running via AudioContext and short-interval scheduling.",
+      "src": "",
+      "alt": "",
+      "language": "",
+      "code": "",
+      "formula": [],
+      "itemsList": [],
+      "url": "",
+      "isFormulaInLine": false
+    },
+    {
+      "type": "code",
+      "title": "Playback start with centralized configuration",
+      "text": "",
+      "src": "",
+      "alt": "",
+      "language": "typescript",
+      "code": "this.metronomeAudioService.start(\n  () => this.buildWorkletConfig(),\n  {\n    isPlaying: () => this.isPlaying(),\n    onBeat: ({ beatNumber, barIndex, isPreCount }) => {\n      this.activeBeat.set(beatNumber);\n      this.activeBarIndex.set(barIndex);\n      this.isPreCountActive.set(isPreCount);\n    },\n    onStopped: () => this.resetPlaybackState(),\n  },\n  (message) => this.handleWorkletMessage(message),\n);\n",
+      "formula": [],
+      "itemsList": [],
+      "url": "",
+      "isFormulaInLine": false
+    },
+    {
+      "type": "paragraph",
+      "title": "Timeline editor",
+      "text": "The educational core of the app is the timeline: each slot represents a bar with numerator, denominator, and repeat count. Slots can be added, removed, and reordered, enabling progressive exercises (for example 4/4 -> 7/8 -> 5/4).",
+      "src": "",
+      "alt": "",
+      "language": "",
+      "code": "",
+      "formula": [],
+      "itemsList": [],
+      "url": "",
+      "isFormulaInLine": false
+    },
+    {
+      "type": "paragraph",
+      "title": "Data persistence and sequence library",
+      "text": "Settings are persisted in localStorage (BPM, theme, sound profile, timeline, and sequences). The built-in library lets users create personal presets, rename them, update them, and share them through JSON export/import.",
+      "src": "",
+      "alt": "",
+      "language": "",
+      "code": "",
+      "formula": [],
+      "itemsList": [],
+      "url": "",
+      "isFormulaInLine": false
+    },
+    {
+      "type": "paragraph",
+      "title": "Modern, mobile-first, accessible UI",
+      "text": "The interface follows a mobile-first approach: comfortable controls on smartphones, progressive layout on tablet/desktop, light/dark theme support, and a visual transition during theme switching. Clear focus states and readability-oriented components improve usability.",
+      "src": "",
+      "alt": "",
+      "language": "",
+      "code": "",
+      "formula": [],
+      "itemsList": [],
+      "url": "",
+      "isFormulaInLine": false
+    },
+    {
+      "type": "paragraph",
+      "title": "Code quality and testing",
+      "text": "The project includes automated tests that validate core flows: state restore, timeline management, sound profiles, saved-sequences menu, and JSON import. This makes both visual and functional iterations safer.",
+      "src": "",
+      "alt": "",
+      "language": "",
+      "code": "",
+      "formula": [],
+      "itemsList": [],
+      "url": "",
+      "isFormulaInLine": false
+    },
+    {
+      "type": "code",
+      "title": "Test command",
+      "text": "",
+      "src": "",
+      "alt": "",
+      "language": "bash",
+      "code": "npm test -- --watch=false\n",
+      "formula": [],
+      "itemsList": [],
+      "url": "",
+      "isFormulaInLine": false
+    },
+    {
+      "type": "paragraph",
+      "title": "Deploy",
+      "text": "For static deployment on Firebase Hosting, the Angular 21 build is published from dist/metronome/browser. This keeps the app fast, simple to distribute, and easy to update.",
+      "src": "",
+      "alt": "",
+      "language": "",
+      "code": "",
+      "formula": [],
+      "itemsList": [],
+      "url": "",
+      "isFormulaInLine": false
+    },
+    {
+      "type": "paragraph",
+      "title": "Repository",
+      "text": "Project source code:",
+      "src": "",
+      "alt": "",
+      "language": "",
+      "code": "",
+      "formula": [],
+      "itemsList": [],
+      "url": "https://github.com/wrong2learn/angular21news",
+      "isFormulaInLine": false
+    }
+  ]
+}

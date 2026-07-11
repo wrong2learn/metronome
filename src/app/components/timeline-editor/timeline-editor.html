@@ -1,0 +1,81 @@
+<div class="slot-row">
+  @for (slot of timeline(); track slot.id; let index = $index) {
+    <article
+      class="slot"
+      [class.slot-active]="!isPreCountActive() && activeBarIndex() === index && isPlaying()"
+      [attr.aria-label]="'Timeline slot ' + (index + 1)"
+      [attr.data-slot-index]="index"
+    >
+      <label class="slot-loop" [attr.for]="'slot-repeat-' + slot.id">
+        <span aria-hidden="true">x</span>
+        <input
+          class="number-input slot-loop-input"
+          [id]="'slot-repeat-' + slot.id"
+          type="number"
+          [value]="slot.repeatCount"
+          min="1"
+          max="16"
+          (input)="updateSlotRepeatCount.emit({ slotId: slot.id, value: slotRepeat.value })"
+          [attr.aria-label]="'Repeat count for slot ' + (index + 1)"
+          #slotRepeat
+        />
+      </label>
+
+      <p class="slot-title">Slot {{ index + 1 }}</p>
+
+      <div class="slot-signature">
+        <input
+          class="number-input compact-input"
+          type="number"
+          [value]="slot.numerator"
+          min="1"
+          max="16"
+          (input)="updateSlotNumerator.emit({ slotId: slot.id, value: slotNum.value })"
+          #slotNum
+        />
+        <span>/</span>
+        <select
+          class="select-input compact-input"
+          (change)="updateSlotDenominator.emit({ slotId: slot.id, value: slotDen.value })"
+          #slotDen
+        >
+          @for (value of validDenominators(); track value) {
+            <option [value]="value.toString()" [selected]="value === slot.denominator">{{ value }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="slot-controls">
+        <button type="button" class="icon-btn" (click)="moveSlot.emit({ slotId: slot.id, direction: -1 })" [disabled]="index === 0">
+          ←
+        </button>
+        <button
+          type="button"
+          class="icon-btn"
+          (click)="moveSlot.emit({ slotId: slot.id, direction: 1 })"
+          [disabled]="index === timeline().length - 1"
+        >
+          →
+        </button>
+        <button
+          type="button"
+          class="icon-btn danger"
+          (click)="removeSlot.emit(slot.id)"
+          [disabled]="timeline().length === 1"
+        >
+          ✕
+        </button>
+      </div>
+    </article>
+  }
+
+  <button
+    type="button"
+    class="slot slot-add"
+    (click)="addSlot.emit()"
+    aria-label="Add slot 4/4"
+    title="Add slot 4/4"
+  >
+    <span class="slot-add-plus" aria-hidden="true">+</span>
+  </button>
+</div>

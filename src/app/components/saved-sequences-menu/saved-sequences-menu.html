@@ -1,0 +1,90 @@
+@if (isOpen()) {
+  <aside class="menu-panel" id="saved-sequences-menu" aria-label="Saved sequences menu">
+    <div class="menu-panel-header">
+      <div>
+        <p class="menu-kicker">Saved Sequences</p>
+        <h2>Sequence Library</h2>
+      </div>
+      <button type="button" class="icon-btn" (click)="closeMenu.emit()" aria-label="Close menu">✕</button>
+    </div>
+
+    <div class="menu-section">
+      <label class="menu-label" for="save-sequence-input">Save Current Slot Sequence</label>
+      <div class="menu-save-row">
+        <input
+          id="save-sequence-input"
+          class="number-input menu-text-input"
+          type="text"
+          [value]="saveSequenceName()"
+          (input)="saveSequenceNameInput.emit(saveSequenceInput.value)"
+          placeholder="Example: Prog 7-8"
+          #saveSequenceInput
+        />
+        <button type="button" class="play-btn menu-save-btn" (click)="saveCurrentSequence.emit()">
+          {{ editingSequenceOriginalName() ? 'Update' : 'Save' }}
+        </button>
+      </div>
+
+      @if (activeSequenceName()) {
+        <p class="menu-helper">Current loaded sequence: {{ activeSequenceName() }}</p>
+      }
+
+      @if (menuNotice()) {
+        <p class="menu-notice" aria-live="polite">{{ menuNotice() }}</p>
+      }
+    </div>
+
+    <div class="menu-section menu-actions-row">
+      @if (savedSequences().length > 0) {
+        <button type="button" class="loop-btn" (click)="exportSavedSequences.emit()">Export JSON</button>
+      }
+      <button type="button" class="loop-btn" (click)="importSequenceInput.click()">Import JSON</button>
+      <input
+        class="visually-hidden"
+        type="file"
+        accept="application/json,.json"
+        (change)="onImportChange(importSequenceInput.files, importSequenceInput)"
+        #importSequenceInput
+      />
+    </div>
+
+    <div class="menu-section">
+      @if (savedSequences().length > 0) {
+        <ul class="saved-sequence-list">
+          @for (sequence of savedSequences(); track sequence.name) {
+            <li>
+              <div class="saved-sequence-row">
+                <button type="button" class="saved-sequence-btn" (click)="loadSavedSequence.emit(sequence.name)">
+                  <span>{{ sequence.name }}</span>
+                  <span class="saved-sequence-meta">{{ sequence.timeline.length }} slot · {{ sequence.bpm }} BPM</span>
+                </button>
+                <div class="saved-sequence-actions">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    (click)="editSavedSequence.emit(sequence.name)"
+                    [attr.aria-label]="'Edit saved sequence ' + sequence.name"
+                    title="Edit"
+                  >
+                    ✎
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-btn danger"
+                    (click)="deleteSavedSequence.emit(sequence.name)"
+                    [attr.aria-label]="'Delete saved sequence ' + sequence.name"
+                    title="Delete"
+                  >
+                    🗑
+                  </button>
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="menu-helper">No saved sequences yet.</p>
+      }
+    </div>
+  </aside>
+}

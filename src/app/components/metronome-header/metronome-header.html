@@ -1,0 +1,26 @@
+<header class="timeline-header">
+  <div>
+    <h1>{{ title() }}</h1>
+  </div>
+  <div class="header-actions">
+    <button
+      type="button"
+      class="theme-btn menu-btn"
+      (click)="toggleMenu.emit()"
+      aria-label="Open saved sequences menu"
+      [attr.aria-expanded]="isMenuOpen()"
+      aria-controls="saved-sequences-menu"
+    >
+      <span aria-hidden="true">☰</span>
+    </button>
+    <button
+      type="button"
+      class="theme-btn"
+      (click)="toggleTheme.emit()"
+      [attr.aria-label]="theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+      [attr.title]="theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+    >
+      <span aria-hidden="true">{{ theme() === 'dark' ? '☀' : '☾' }}</span>
+    </button>
+  </div>
+</header>

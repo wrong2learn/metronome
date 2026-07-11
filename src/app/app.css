@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell > app-metronome-page {
+  display: block;
+  flex: 1 0 auto;
+  min-height: 0;
+}
+
+.app-shell > app-footer {
+  margin-top: auto;
+}
