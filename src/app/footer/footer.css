@@ -1,10 +1,12 @@
 .app-footer {
-  border-top: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
+  border-top: 0.18rem solid var(--coral);
   padding: 1rem 1rem;
   text-align: center;
   color: var(--ink-soft);
   font-size: 0.8rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 90%, transparent), color-mix(in srgb, var(--panel-2) 72%, var(--bg)));
+  background:
+    repeating-linear-gradient(90deg, transparent 0 22px, color-mix(in srgb, var(--sun) 14%, transparent) 22px 26px),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel) 94%, transparent), color-mix(in srgb, var(--cobalt) 12%, var(--bg)));
 }

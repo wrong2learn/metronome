@@ -44,10 +44,11 @@ Inside `src/app/`:
 	- Toggles light/dark theme.
 
 - `components/metronome-controls/`
-	- BPM input.
-	- Play/Stop button.
+	- BPM stepper and tap-tempo input.
+	- Play/Stop button with guarded audio startup.
 	- Loop On/Off toggle.
 	- Sound profile selector.
+	- Editable pre-count (including disabled at 0 beats).
 	- Runtime status text (timer + current state).
 
 - `components/timeline-editor/`
@@ -92,15 +93,17 @@ Inside `src/app/`:
 ## Core Functional Features
 
 - Variable BPM with min/max limits.
+- Tap tempo from repeated taps.
 - Timeline-based meter programming (multiple slots).
 - Repeat count per slot (`xN`) for polymetric/polyrhythmic practice.
 - Valid denominator support: `2`, `4`, `8`, `16`.
-- Optional pre-count before timeline playback.
+- Configurable pre-count before timeline playback, including 0 beats to disable it.
 - Looping timeline playback.
 - Multiple click sound profiles: `classic`, `wood`, `digital`, `soft`, `bell`, `clicky`.
 - Real-time playback indicators (beat/bar state + elapsed timer).
 - Light/Dark theme toggle.
 - Keyboard shortcut: Space to Play/Stop.
+- Responsive touch-friendly controls and horizontally scrollable timelines on mobile.
 - Saved sequence library with create/update/load/delete.
 - Import/export of saved sequences in JSON format.
 - Automatic state restore on reload.

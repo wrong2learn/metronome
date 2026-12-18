@@ -1,39 +1,104 @@
 <section class="controls" aria-label="Metronome controls">
-  <label class="bpm-label" for="bpm-input">BPM</label>
-  <input
-    id="bpm-input"
-    class="number-input bpm-input"
-    type="number"
-    [value]="bpm()"
-    [min]="minBpm()"
-    [max]="maxBpm()"
-    (input)="bpmInput.emit(bpmInputRef.value)"
-    #bpmInputRef
-  />
+  <div class="tempo-control">
+    <span class="control-label">Tempo</span>
+    <div class="tempo-stepper">
+      <button type="button" class="step-btn" (click)="adjustBpm.emit(-1)" aria-label="Decrease tempo by 1 BPM">−</button>
+      <label class="bpm-value">
+        <span class="visually-hidden">Tempo in beats per minute</span>
+        <input
+          id="bpm-input"
+          class="bpm-input"
+          type="number"
+          inputmode="numeric"
+          [value]="bpm()"
+          [min]="minBpm()"
+          [max]="maxBpm()"
+          (input)="bpmInput.emit(bpmInputRef.value)"
+          #bpmInputRef
+        />
+        <span>BPM</span>
+      </label>
+      <button type="button" class="step-btn" (click)="adjustBpm.emit(1)" aria-label="Increase tempo by 1 BPM">+</button>
+    </div>
+    <button type="button" class="tap-btn" (click)="tapTempo.emit()">Tap tempo</button>
+  </div>
 
-  <label class="bpm-label" for="sound-profile-select">Sound</label>
-  <select
-    id="sound-profile-select"
-    class="select-input"
-    (change)="soundProfileChange.emit(soundProfileSelect.value)"
-    #soundProfileSelect
-  >
-    @for (profile of soundProfiles(); track profile) {
-      <option [value]="profile" [selected]="profile === currentSoundProfile()">
-        {{ soundProfileLabel()(profile) }}
-      </option>
-    }
-  </select>
+  <div class="play-control">
+    <span class="control-label">Playback</span>
+    <button
+      type="button"
+      class="play-btn"
+      [class.is-playing]="isPlaying()"
+      [disabled]="isStarting()"
+      [attr.aria-pressed]="isPlaying()"
+      (click)="togglePlayback.emit()"
+    >
+      <span class="play-icon" aria-hidden="true">{{ isPlaying() ? '■' : '▶' }}</span>
+      {{ isStarting() ? 'Starting…' : (isPlaying() ? 'Stop' : 'Play') }}
+    </button>
+    <button
+      type="button"
+      class="loop-btn"
+      [class.loop-btn-on]="loopEnabled()"
+      [attr.aria-pressed]="loopEnabled()"
+      (click)="toggleLoop.emit()"
+    >
+      <span aria-hidden="true">↻</span> Loop {{ loopEnabled() ? 'On' : 'Off' }}
+    </button>
+  </div>
 
-  <button type="button" class="play-btn" (click)="togglePlayback.emit()">
-    {{ isPlaying() ? 'Stop' : 'Play' }}
-  </button>
+  <div class="setup-control">
+    <label class="control-label" for="sound-profile-select">Sound</label>
+    <select
+      id="sound-profile-select"
+      class="select-input"
+      (change)="soundProfileChange.emit(soundProfileSelect.value)"
+      #soundProfileSelect
+    >
+      @for (profile of soundProfiles(); track profile) {
+        <option [value]="profile" [selected]="profile === currentSoundProfile()">
+          {{ soundProfileLabel()(profile) }}
+        </option>
+      }
+    </select>
 
-  <button type="button" class="loop-btn" [class.loop-btn-on]="loopEnabled()" (click)="toggleLoop.emit()">
-    Loop {{ loopEnabled() ? 'On' : 'Off' }}
-  </button>
+    <label class="precount-label" for="pre-count-input">
+      <span>Pre-count</span>
+      <span class="precount-fields">
+        <input
+          id="pre-count-input"
+          class="number-input precount-input"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          max="16"
+          [value]="preCountNumerator()"
+          (input)="preCountNumeratorInput.emit(preCountNumeratorRef.value)"
+          #preCountNumeratorRef
+        />
+        <span>/</span>
+        <select
+          class="select-input precount-select"
+          aria-label="Pre-count denominator"
+          (change)="preCountDenominatorChange.emit(preCountDenominatorRef.value)"
+          #preCountDenominatorRef
+        >
+          @for (value of validDenominators(); track value) {
+            <option [value]="value" [selected]="value === preCountDenominator()">{{ value }}</option>
+          }
+        </select>
+      </span>
+    </label>
+  </div>
 
-  <p class="elapsed-text" aria-live="polite">Timer {{ elapsedLabel() }}</p>
-
-  <p class="state-text" aria-live="polite">{{ stateLabel() }} · Space = Play/Stop</p>
+  <div class="runtime-status">
+    <p class="elapsed-text" aria-label="Elapsed playback time">
+      <span class="runtime-label">Time</span>
+      <span>{{ elapsedLabel() }}</span>
+    </p>
+    <p class="state-text" [class.state-error]="hasPlaybackError()" aria-live="polite">
+      <span class="status-dot" [class.status-dot-active]="isPlaying()" aria-hidden="true"></span>
+      <span>{{ stateLabel() }}</span>
+    </p>
+  </div>
 </section>

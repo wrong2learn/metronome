@@ -1,13 +1,15 @@
 <header class="timeline-header">
   <div>
+    <p class="brand-kicker">Precision rhythm workspace</p>
     <h1>{{ title() }}</h1>
+    <p class="header-subtitle">Build, save and practice complex timing sequences.</p>
   </div>
   <div class="header-actions">
     <button
       type="button"
       class="theme-btn menu-btn"
       (click)="toggleMenu.emit()"
-      aria-label="Open saved sequences menu"
+      [attr.aria-label]="isMenuOpen() ? 'Close saved sequences menu' : 'Open saved sequences menu'"
       [attr.aria-expanded]="isMenuOpen()"
       aria-controls="saved-sequences-menu"
     >

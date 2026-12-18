@@ -6,7 +6,6 @@ import {
   inject,
   OnDestroy,
   signal,
-  ViewEncapsulation,
 } from '@angular/core';
 import { MetronomeControlsComponent } from '../metronome-controls/metronome-controls';
 import { MetronomeHeaderComponent } from '../metronome-header/metronome-header';
@@ -46,7 +45,6 @@ import { SequenceIoService } from '../../services/sequence-io.service';
   templateUrl: './metronome-page.html',
   styleUrl: './metronome-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  encapsulation: ViewEncapsulation.None,
 })
 export class MetronomePageComponent implements OnDestroy {
   protected readonly title = 'Metronome Lab';
@@ -66,6 +64,8 @@ export class MetronomePageComponent implements OnDestroy {
   protected readonly theme = signal<Theme>('dark');
 
   protected readonly isPlaying = signal(false);
+  protected readonly isStarting = signal(false);
+  protected readonly playbackError = signal<string | null>(null);
   protected readonly isPreCountActive = signal(false);
   protected readonly activeBarIndex = signal(-1);
   protected readonly activeBeat = signal(0);
@@ -80,6 +80,14 @@ export class MetronomePageComponent implements OnDestroy {
   protected readonly elapsedLabel = computed(() => this.formatElapsedTime(this.elapsedSeconds()));
 
   protected readonly stateLabel = computed(() => {
+    if (this.playbackError()) {
+      return this.playbackError()!;
+    }
+
+    if (this.isStarting()) {
+      return 'Preparing audio…';
+    }
+
     if (!this.isPlaying()) {
       return 'Stopped';
     }
@@ -103,6 +111,7 @@ export class MetronomePageComponent implements OnDestroy {
   private elapsedStartTimeMs: number | null = null;
   private activeSlotScrollRafId: number | null = null;
   private themeTransitionTimerId: number | null = null;
+  private tapTimes: number[] = [];
 
   constructor() {
     this.loadState();
@@ -157,7 +166,7 @@ export class MetronomePageComponent implements OnDestroy {
       return;
     }
 
-    this.preCountNumerator.set(this.clamp(parsed, 1, 16));
+    this.preCountNumerator.set(this.clamp(parsed, 0, 16));
   }
 
   protected setPreCountDenominator(rawValue: string): void {
@@ -176,6 +185,31 @@ export class MetronomePageComponent implements OnDestroy {
 
   protected toggleLoop(): void {
     this.loopEnabled.update((current) => !current);
+  }
+
+  protected adjustBpm(amount: number): void {
+    this.bpm.set(this.clamp(this.bpm() + amount, this.minBpm, this.maxBpm));
+  }
+
+  protected tapTempo(): void {
+    const now = Date.now();
+    const previousTap = this.tapTimes.at(-1);
+
+    if (previousTap === undefined || now - previousTap > 2000) {
+      this.tapTimes = [now];
+      return;
+    }
+
+    this.tapTimes = [...this.tapTimes, now].slice(-6);
+    if (this.tapTimes.length < 2) {
+      return;
+    }
+
+    const totalInterval = this.tapTimes
+      .slice(1)
+      .reduce((sum, tap, index) => sum + tap - this.tapTimes[index], 0);
+    const averageInterval = totalInterval / (this.tapTimes.length - 1);
+    this.bpm.set(this.clamp(Math.round(60000 / averageInterval), this.minBpm, this.maxBpm));
   }
 
   protected setSoundProfile(rawValue: string): void {
@@ -505,7 +539,20 @@ export class MetronomePageComponent implements OnDestroy {
   }
 
   protected onWindowKeydown(event: KeyboardEvent): void {
+    if (event.code === 'Escape' && this.isMenuOpen()) {
+      this.closeMenu();
+      return;
+    }
+
     if (event.code !== 'Space') {
+      return;
+    }
+
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      target.closest('input, select, textarea, button, [contenteditable="true"]')
+    ) {
       return;
     }
 
@@ -526,48 +573,58 @@ export class MetronomePageComponent implements OnDestroy {
   }
 
   private async startPlayback(): Promise<void> {
-    if (this.timeline().length === 0) {
+    if (this.timeline().length === 0 || this.isStarting()) {
       return;
     }
 
-    await this.keepAwakeService.enable(() => this.isPlaying());
+    this.isStarting.set(true);
+    this.playbackError.set(null);
 
-    await this.metronomeAudioService.ensureAudioEngine((message) => {
-      this.handleWorkletMessage(message);
-    });
-
-    if (!this.metronomeAudioService.hasAudioContext()) {
-      return;
-    }
-
-    this.isPlaying.set(true);
-    this.isPreCountActive.set(this.preCountNumerator() > 0);
-    this.activeBeat.set(0);
-    this.activeBarIndex.set(-1);
-    this.resetElapsedCounter();
-    await this.keepAwakeService.enable(() => this.isPlaying());
-
-    this.metronomeAudioService.start(
-      () => this.buildWorkletConfig(),
-      {
-        isPlaying: () => this.isPlaying(),
-        onBeat: ({ beatNumber, barIndex, isPreCount }) => {
-          this.activeBeat.set(beatNumber);
-          this.activeBarIndex.set(barIndex);
-          this.isPreCountActive.set(isPreCount);
-
-          if (!isPreCount && barIndex === 0 && this.elapsedStartTimeMs === null) {
-            this.startElapsedCounter();
-          }
-        },
-        onStopped: () => {
-          this.resetPlaybackState();
-        },
-      },
-      (message) => {
+    try {
+      await this.keepAwakeService.enable(() => this.isPlaying());
+      await this.metronomeAudioService.ensureAudioEngine((message) => {
         this.handleWorkletMessage(message);
-      },
-    );
+      });
+
+      if (!this.metronomeAudioService.hasAudioContext()) {
+        this.playbackError.set('Audio is unavailable in this browser.');
+        return;
+      }
+
+      this.isPlaying.set(true);
+      this.isPreCountActive.set(this.preCountNumerator() > 0);
+      this.activeBeat.set(0);
+      this.activeBarIndex.set(-1);
+      this.resetElapsedCounter();
+      await this.keepAwakeService.enable(() => this.isPlaying());
+
+      this.metronomeAudioService.start(
+        () => this.buildWorkletConfig(),
+        {
+          isPlaying: () => this.isPlaying(),
+          onBeat: ({ beatNumber, barIndex, isPreCount }) => {
+            this.activeBeat.set(beatNumber);
+            this.activeBarIndex.set(barIndex);
+            this.isPreCountActive.set(isPreCount);
+
+            if (!isPreCount && barIndex === 0 && this.elapsedStartTimeMs === null) {
+              this.startElapsedCounter();
+            }
+          },
+          onStopped: () => {
+            this.resetPlaybackState();
+          },
+        },
+        (message) => {
+          this.handleWorkletMessage(message);
+        },
+      );
+    } catch {
+      this.playbackError.set('Could not start audio. Check browser permissions and try again.');
+      this.resetPlaybackState(false);
+    } finally {
+      this.isStarting.set(false);
+    }
   }
 
   private stopPlayback(): void {
@@ -591,14 +648,18 @@ export class MetronomePageComponent implements OnDestroy {
     this.resetPlaybackState();
   }
 
-  private resetPlaybackState(): void {
+  private resetPlaybackState(clearError = true): void {
     this.stopElapsedCounter();
     void this.keepAwakeService.disable();
     this.isPlaying.set(false);
+    this.isStarting.set(false);
     this.isPreCountActive.set(false);
     this.activeBarIndex.set(-1);
     this.activeBeat.set(0);
     this.elapsedSeconds.set(0);
+    if (clearError) {
+      this.playbackError.set(null);
+    }
   }
 
   private buildWorkletConfig(): WorkletConfig {
@@ -632,7 +693,7 @@ export class MetronomePageComponent implements OnDestroy {
         this.metronomeDataService.normalizeSavedSequences(parsed.savedSequences, this.minBpm, this.maxBpm),
       );
 
-      const preNum = this.clamp(parsed.preCount?.numerator ?? 4, 1, 16);
+      const preNum = this.clamp(parsed.preCount?.numerator ?? 4, 0, 16);
       const preDen = this.normalizeDenominator(parsed.preCount?.denominator ?? 4);
       this.preCountNumerator.set(preNum);
       this.preCountDenominator.set(preDen);

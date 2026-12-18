@@ -1,3 +1,100 @@
 :host {
   display: block;
 }
+
+.timeline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+}
+
+.brand-kicker,
+.header-subtitle {
+  margin: 0;
+}
+
+.brand-kicker {
+  color: var(--cobalt);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.brand-kicker::before {
+  margin-right: 0.45rem;
+  color: var(--coral);
+  content: '단청';
+  letter-spacing: 0.08em;
+}
+
+h1 {
+  margin: 0.18rem 0 0;
+  color: var(--ink);
+  font-size: clamp(1.55rem, 5vw, 2.35rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-shadow:
+    0.04em 0.04em 0 var(--sun),
+    0.08em 0.08em 0 color-mix(in srgb, var(--coral) 72%, transparent);
+}
+
+.header-subtitle {
+  max-width: 32rem;
+  margin-top: 0.42rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.5rem;
+}
+
+.theme-btn {
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 2px solid var(--cobalt);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--sun) 20%, var(--panel-2)), var(--panel-2) 65%);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 1.05rem;
+  transition: border-color 160ms ease, transform 160ms ease, background-color 160ms ease;
+  box-shadow:
+    0 0 0 0.12rem var(--coral),
+    0 0 0 0.26rem color-mix(in srgb, var(--jade) 75%, transparent);
+}
+
+.theme-btn:hover {
+  border-color: var(--sun);
+  background: color-mix(in srgb, var(--sun) 16%, var(--panel));
+  transform: translateY(-2px) rotate(6deg);
+}
+
+.theme-btn:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 31rem) {
+  .timeline-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .header-subtitle {
+    display: none;
+  }
+}
